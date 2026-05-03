@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-title">Tarot</div>
+      <input type="search" class="sidebar-search" id="sidebar-search" placeholder="Search cards…" autocomplete="off">
+      <nav class="card-nav" id="card-nav"></nav>
+    </aside>
+
+    <main class="main">
+
+      <div class="welcome" id="welcome">
+        <p>Select a card from the left to begin.</p>
+      </div>
+
+      <div class="card-detail hidden" id="card-detail">
+
+        <div class="detail-header">
+          <span class="detail-number" id="detail-number"></span>
+          <h1 class="detail-name" id="detail-name"></h1>
+          <span class="detail-suit" id="detail-suit"></span>
+        </div>
+
+        <div class="slideshow-wrap">
+          <button class="slide-arrow slide-prev" id="slide-prev" aria-label="Previous">&#8249;</button>
+          <div class="slideshow-viewport" id="slideshow-viewport">
+            <div class="slideshow-track" id="slideshow-track"></div>
+          </div>
+          <button class="slide-arrow slide-next" id="slide-next" aria-label="Next">&#8250;</button>
+        </div>
+
+        <section class="section owens-section">
+          <h2>Owen's Interpretation</h2>
+          <div class="owens-notes" id="owens-notes"></div>
+          <div class="add-note-form">
+            <textarea id="note-input" placeholder="Add a note…" rows="4"></textarea>
+            <div class="add-note-actions">
+              <button class="btn-save" id="btn-save">Save Note</button>
+              <span class="save-status" id="save-status"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section black-shadow-section">
+          <h2>The Black Shadow Interpretation</h2>
+          <div class="black-shadow-text" id="black-shadow-text"></div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="tarot-data.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
