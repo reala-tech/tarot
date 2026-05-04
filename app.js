@@ -30,14 +30,9 @@ function toRoman(n) {
 }
 
 /* ── Card images ──────────────────────────────────────────── */
-function getCardImages(/* cardId */) {
-  /* Placeholder — replace individual entries when real art is added.
-     Returning 3 items keeps the slideshow populated from the start. */
-  return [
-    'img/example-card.webp',
-    'img/example-card.webp',
-    'img/example-card.webp'
-  ];
+function getCardImages(cardId) {
+  const [suit, number] = cardId.split('-');
+  return [`img/${suit}/${number}.webp`];
 }
 
 /* ── Slideshow state ──────────────────────────────────────── */
@@ -121,8 +116,20 @@ function buildSidebar() {
     const btn = document.createElement('button');
     btn.className = 'nav-item';
     btn.dataset.id = card.id;
-    btn.textContent = card.name;
     btn.title = card.name;
+
+    const [suit, number] = card.id.split('-');
+    const img = document.createElement('img');
+    img.className = 'nav-item-img';
+    img.alt = card.name;
+    img.src = `img/${suit}/${number}.webp`;
+    img.onerror = () => { img.style.display = 'none'; };
+    btn.appendChild(img);
+
+    const span = document.createElement('span');
+    span.textContent = card.name;
+    btn.appendChild(span);
+
     btn.addEventListener('click', () => selectCard(card.id));
     nav.appendChild(btn);
   }
