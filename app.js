@@ -1,24 +1,3 @@
-/* ── Auth (XOR-obfuscated; values defined in .env) ────────── */
-const _K  = 'tarot-arcana-key';
-const _CN = 'Ew4ECgZDDgA=';       // governor
-const _CV = 'GVEcBBFUFgBQDw0J';   // m0nkeywr3nch
-
-function _xorDecode(enc, key) {
-  const raw = atob(enc);
-  return raw.split('').map((c, i) =>
-    String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))
-  ).join('');
-}
-
-function _getCookie(name) {
-  const pair = document.cookie.split('; ').find(r => r.startsWith(name + '='));
-  return pair ? pair.split('=')[1] : null;
-}
-
-function isAuthorized() {
-  return _getCookie(_xorDecode(_CN, _K)) === _xorDecode(_CV, _K);
-}
-
 /* ── Roman numerals ───────────────────────────────────────── */
 function toRoman(n) {
   if (n === 0) return '0';
@@ -198,13 +177,6 @@ function selectCard(id) {
 /* ── Save note ────────────────────────────────────────────── */
 function saveNote() {
   const status = document.getElementById('save-status');
-
-  if (!isAuthorized()) {
-    status.textContent = 'Not authorized. Set the governor cookie to save notes.';
-    status.className = 'save-status err';
-    _flashStatus(status);
-    return;
-  }
 
   const text = document.getElementById('note-input').value.trim();
   if (!text) {
