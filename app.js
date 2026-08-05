@@ -174,6 +174,25 @@ function selectCard(id) {
   document.querySelector('.main').scrollTop = 0;
 }
 
+/* ── Random card ──────────────────────────────────────────── */
+function selectRandomCard() {
+  if (!TAROT_CARDS.length) return;
+
+  /* Never land on the card already showing (unless it's the only one) */
+  const pool = TAROT_CARDS.filter(c => c.id !== _currentCardId);
+  const cards = pool.length ? pool : TAROT_CARDS;
+  const card = cards[Math.floor(Math.random() * cards.length)];
+
+  /* Clear any active filter so the picked card is visible in the sidebar */
+  const search = document.getElementById('sidebar-search');
+  if (search.value) {
+    search.value = '';
+    filterSidebar('');
+  }
+
+  selectCard(card.id);
+}
+
 /* ── Save note ────────────────────────────────────────────── */
 function saveNote() {
   const status = document.getElementById('save-status');
@@ -230,6 +249,7 @@ async function init() {
   document.getElementById('slide-prev').addEventListener('click', () => _slideShift(-1));
   document.getElementById('slide-next').addEventListener('click', () => _slideShift(1));
   document.getElementById('btn-save').addEventListener('click', saveNote);
+  document.getElementById('btn-random').addEventListener('click', selectRandomCard);
   document.getElementById('sidebar-search').addEventListener('input', e =>
     filterSidebar(e.target.value)
   );

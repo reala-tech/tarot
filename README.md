@@ -15,6 +15,8 @@ read "The Black Shadow" interpretations, and keep your own personal notes on eac
 - **The Black Shadow interpretation** — the reference reading for each card (long-form
   meanings by James Rioux, originally published on ata-tarot.com).
 - Sidebar search/filter across the whole deck.
+- **Random card** — the "Random Card" button in the sidebar jumps to a random card from the
+  full 78 (never the one already open).
 
 ## Project structure
 
