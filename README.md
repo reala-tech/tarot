@@ -56,3 +56,6 @@ python3 -m http.server 8000
 ```
 
 Then visit `http://localhost:8000`.
+
+# Big Thanks
+The original interpretations were shared by James Rioux aka The Black Shadow circa 2000 on the ATA tarot site, until earlier this year it went away. Rehosting until I'm able to get all my own interpretations pulled from notebooks and published.
