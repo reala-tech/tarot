@@ -253,9 +253,287 @@ async function init() {
   document.getElementById('sidebar-search').addEventListener('input', e =>
     filterSidebar(e.target.value)
   );
+  document.getElementById('btn-reading').addEventListener('click', openReading);
+  document.getElementById('modal-close').addEventListener('click', closeReading);
+  document.getElementById('modal-dialog').addEventListener('click', e => {
+    e.stopPropagation();
+  });
+  document.getElementById('reading-modal').addEventListener('click', e => {
+    if (e.target.id === 'reading-modal') closeReading();
+  });
+  document.getElementById('btn-new-reading').addEventListener('click', startNewReading);
+  document.getElementById('btn-save-reading-note').addEventListener('click', saveReadingNote);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.getElementById('reading-modal').classList.contains('hidden')) {
+      closeReading();
+    }
+  });
+
+  _setupReadingCardClick();
 
   /* Auto-select first card */
   if (TAROT_CARDS.length) selectCard(TAROT_CARDS[0].id);
 }
 
 init();
+
+/* ── 3-Card Reading ─────────────────────────────────────────────────────────────────────────────────────── */
+let _readingActive = false;
+let _currentReading = null;
+let _readingNotes = [];
+
+function drawThreeCards() {
+  const pool = [...TAROT_CARDS];
+  const cards = [];
+  for (let i = 0; i < 3 && pool.length; i++) {
+    const idx = Math.floor(Math.random() * pool.length);
+    cards.push(pool.splice(idx, 1)[0]);
+  }
+  return cards;
+}
+
+function buildReadingCard(card, position, index) {
+  const [suit, number] = card.id.split('-');
+  const cardImgSrc = 'img/' + suit + '/' + number + '.webp';
+  const suitLabel = card.suit === 'major' ? 'Major Arcana' :
+    suit.charAt(0).toUpperCase() + suit.slice(1);
+  const roman = card.suit === 'major' ? toRoman(card.number) : card.number;
+
+  const el = document.createElement('div');
+  el.className = 'flip-card';
+  el.dataset.cardId = card.id;
+  el.dataset.position = position;
+  el.dataset.index = index;
+  el.style.opacity = '0';
+  el.style.pointerEvents = 'none';
+  el.innerHTML =
+    '<div class="card-label">' + position + '</div>' +
+    '<div class="flip-card-inner">' +
+      '<div class="flip-card-face flip-card-face-front">' +
+        '<img src="img/back.webp" alt="Card back">' +
+      '</div>' +
+      '<div class="flip-card-face flip-card-face-back">' +
+        '<img src="' + cardImgSrc + '" alt="' + card.name + '">' +
+        '<div class="card-face-name">' + card.name + '</div>' +
+        '<div class="card-face-suit">' + roman + ' of ' + suitLabel + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card-info">' +
+      '<div class="info-name">' + card.name + '</div>' +
+      '<div class="info-suit">' + roman + ' of ' + suitLabel + '</div>' +
+    '</div>';
+  return el;
+}
+
+function openReading() {
+  if (_readingActive) return;
+  const modal = document.getElementById('reading-modal');
+  const btn = document.getElementById('btn-reading');
+  btn.disabled = true;
+  _readingActive = true;
+  modal.classList.remove('hidden');
+  modal.style.opacity = '1';
+
+  if (_currentReading) {
+    renderReading(_currentReading);
+  } else {
+    renderNewReading();
+  }
+}
+
+function renderNewReading() {
+  const modal = document.getElementById('reading-modal');
+  const container = document.getElementById('reading-cards');
+  const summary = document.getElementById('reading-summary');
+  const title = document.getElementById('modal-title');
+  const date = document.getElementById('modal-date');
+
+  title.textContent = 'Three-Card Reading';
+  date.textContent = '';
+  summary.classList.add('hidden');
+  container.innerHTML = '';
+
+  const cards = drawThreeCards();
+  const positions = ['Past', 'Present', 'Future'];
+  const flipCards = [];
+
+  cards.forEach(function(card, i) {
+    const cardEl = buildReadingCard(card, positions[i], i);
+    container.appendChild(cardEl);
+    flipCards.push({ el: cardEl, card: card, position: positions[i] });
+  });
+
+  _currentReading = { cards: cards };
+  _startFlipSequence(flipCards);
+}
+
+function renderReading(reading) {
+  const container = document.getElementById('reading-cards');
+  const summary = document.getElementById('reading-summary');
+  const title = document.getElementById('modal-title');
+  const date = document.getElementById('modal-date');
+
+  const d = new Date(reading.created);
+  title.textContent = 'Three-Card Reading';
+  date.textContent = d.toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+  container.innerHTML = '';
+
+  const positions = ['Past', 'Present', 'Future'];
+  const flipCards = [];
+
+  reading.cards.forEach(function(card, i) {
+    const cardEl = buildReadingCard(card, positions[i], i);
+    container.appendChild(cardEl);
+    flipCards.push({ el: cardEl, card: card, position: positions[i] });
+  });
+
+  _currentReading = reading;
+  _startFlipSequence(flipCards, true);
+}
+
+function _startFlipSequence(flipCards, isExisting) {
+  const summary = document.getElementById('reading-summary');
+  const notesList = document.getElementById('reading-notes-list');
+
+  for (let i = 0; i < flipCards.length; i++) {
+    (function(item, idx) {
+      setTimeout(function() {
+        item.el.style.opacity = '1';
+        item.el.style.pointerEvents = '';
+        setTimeout(function() {
+          item.el.classList.add('flipped');
+          if (idx === flipCards.length - 1) {
+            setTimeout(function() {
+              if (isExisting && _currentReading) {
+                _renderReadingNotes(_currentReading);
+                summary.classList.remove('hidden');
+              }
+              _readingActive = false;
+            }, 300);
+          }
+        }, 150);
+      }, 200 + idx * 500);
+    })(flipCards[i], i);
+  }
+}
+
+function _renderReadingNotes(reading) {
+  _readingNotes = dbGetReadingNotes(reading.id);
+  const list = document.getElementById('reading-notes-list');
+  list.innerHTML = '';
+  _readingNotes.forEach(function(note) {
+    const div = document.createElement('div');
+    div.className = 'reading-note-entry';
+    div.textContent = note;
+    list.appendChild(div);
+  });
+  if (!list.children.length) {
+    const p = document.createElement('p');
+    p.className = 'no-notes';
+    p.textContent = 'No notes yet.';
+    list.appendChild(p);
+  }
+}
+
+function closeReading() {
+  const modal = document.getElementById('reading-modal');
+  const btn = document.getElementById('btn-reading');
+  if (modal.classList.contains('hidden')) return;
+  if (_currentReading && _currentReading.cards && _currentReading.cards.length) {
+    const notes = [];
+    document.querySelectorAll('#reading-notes-list .reading-note-entry').forEach(function(el) {
+      notes.push(el.textContent);
+    });
+    dbSaveReading(_currentReading.cards, notes);
+    _currentReading = null;
+    _readingNotes = [];
+  }
+  modal.style.opacity = '0';
+  setTimeout(function() {
+    modal.classList.add('hidden');
+    modal.style.opacity = '';
+    btn.disabled = false;
+  }, 200);
+}
+
+function startNewReading() {
+  if (_readingActive) return;
+  const modal = document.getElementById('reading-modal');
+  const container = document.getElementById('reading-cards');
+  const summary = document.getElementById('reading-summary');
+  const title = document.getElementById('modal-title');
+  const date = document.getElementById('modal-date');
+  const noteInput = document.getElementById('reading-note-input');
+
+  if (_currentReading) {
+    const notes = [];
+    document.querySelectorAll('#reading-notes-list .reading-note-entry').forEach(function(el) {
+      notes.push(el.textContent);
+    });
+    if (_currentReading.id) {
+      dbAppendReadingNote(_currentReading.id, '');
+    }
+  }
+
+  _currentReading = null;
+  title.textContent = 'Three-Card Reading';
+  date.textContent = '';
+  summary.classList.add('hidden');
+  noteInput.value = '';
+
+  renderNewReading();
+}
+
+function _flashReadingStatus(el) {
+  clearTimeout(el._timer);
+  el._timer = setTimeout(function() {
+    el.textContent = '';
+    el.className = 'save-status';
+  }, 3000);
+}
+
+function saveReadingNote() {
+  const status = document.getElementById('reading-save-status');
+  const text = document.getElementById('reading-note-input').value.trim();
+  if (!text) {
+    status.textContent = 'Nothing to save.';
+    status.className = 'save-status err';
+    _flashReadingStatus(status);
+    return;
+  }
+  if (!_currentReading || !_currentReading.id) {
+    status.textContent = 'Complete this reading first.';
+    status.className = 'save-status err';
+    _flashReadingStatus(status);
+    return;
+  }
+  const entry = dbAppendReadingNote(_currentReading.id, text);
+  const list = document.getElementById('reading-notes-list');
+  const existingEmpty = list.querySelector('.no-notes');
+  if (existingEmpty) existingEmpty.remove();
+  const div = document.createElement('div');
+  div.className = 'reading-note-entry';
+  div.textContent = entry;
+  list.appendChild(div);
+  document.getElementById('reading-note-input').value = '';
+  status.textContent = 'Saved.';
+  status.className = 'save-status ok';
+  _flashReadingStatus(status);
+}
+
+function _setupReadingCardClick() {
+  const modal = document.getElementById('reading-modal');
+  modal.addEventListener('click', function(e) {
+    if (_readingActive) return;
+    const cardEl = e.target.closest('.flip-card');
+    if (!cardEl || cardEl.classList.contains('no-detail')) return;
+    const cardId = cardEl.dataset.cardId;
+    if (cardId) {
+      _currentReading = null;
+      closeReading();
+      selectCard(cardId);
+    }
+  });
+}

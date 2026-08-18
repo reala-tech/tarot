@@ -16,6 +16,7 @@ Big thanks to James Rioux (The Black Shadow), bshadow@nbnet.nb.ca. First publish
       <div class="sidebar-title">Tarot</div>
       <input type="search" class="sidebar-search" id="sidebar-search" placeholder="Search cards…" autocomplete="off">
       <button class="btn-random" id="btn-random">Random Card</button>
+      <button class="btn-reading" id="btn-reading">3-Card Reading</button>
       <nav class="card-nav" id="card-nav"></nav>
     </aside>
 
@@ -61,6 +62,37 @@ Big thanks to James Rioux (The Black Shadow), bshadow@nbnet.nb.ca. First publish
       </div>
     </main>
 
+  </div>
+
+  <div class="modal-overlay hidden" id="reading-modal">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <h2 class="modal-title" id="modal-title">Three-Card Reading</h2>
+          <span class="modal-date" id="modal-date"></span>
+        </div>
+        <div class="modal-header-right">
+          <button class="btn-new-reading" id="btn-new-reading" title="New reading">New Reading</button>
+          <button class="modal-close" id="modal-close" aria-label="Close">&#10005;</button>
+        </div>
+      </div>
+      <div class="reading-body">
+        <div class="reading-cards" id="reading-cards"></div>
+        <div class="reading-summary hidden" id="reading-summary">
+          <section class="section reading-notes-section">
+            <h2>Reading Notes</h2>
+            <div id="reading-notes-list"></div>
+            <div class="add-note-form">
+              <textarea id="reading-note-input" placeholder="Add a note to this reading…" rows="3"></textarea>
+              <div class="add-note-actions">
+                <button class="btn-save" id="btn-save-reading-note">Save Note</button>
+                <span class="save-status" id="reading-save-status"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
